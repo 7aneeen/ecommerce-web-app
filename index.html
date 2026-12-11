@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura — Curated Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col">
+  
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-emerald-700 text-white font-bold flex items-center justify-center">A</span>
+        <span class="text-xl font-bold tracking-tight text-stone-900">Aura</span>
+      </a>
+  
+
+    <!-- search bar -->
+    <div class="w-full md:w-1/2 order-3 md:order-2">
+      <input 
+      class="w-full px-4 py-2 rounded-full bg-stone-100 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+      type="text" placeholder="Search products (e.g. headphones, watch)..." id="searchInput"/>
+    </div>
+
+
+    <!-- Auth / Role Buttons -->
+      <div id="navActions" class="flex items-center gap-2 order-2 md:order-3">
+        <!-- Guest Buttons (default) -->
+        <button id="openLoginBtn" class="px-4 py-1.5 text-sm font-medium text-stone-700 hover:text-emerald-700">
+          Login
+        </button>
+        <button id="openRegisterBtn" class="px-4 py-1.5 text-sm font-medium rounded-full bg-emerald-700 text-white hover:bg-emerald-800 transition">
+          Register
+        </button>
+      </div>
+
+      </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+    
+    <!-- Hero / Heading -->
+    <div class="mb-6">
+      <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">Curated goods from independent sellers</h1>
+      <p class="text-stone-500 text-sm mt-1">Discover approved products crafted and selected with care.</p>
+    </div>
+
+    <!-- Filter & Sort Bar -->
+    <div class="bg-white p-4 rounded-xl border border-stone-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      
+      <!-- Category Filter -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-sm font-medium text-stone-600">Category:</span>
+        <select id="categoryFilter" class="px-3 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+          <option value="all">All Categories</option>
+          <option value="electronics">Electronics</option>
+          <option value="home">Home & Living</option>
+          <option value="fashion">Fashion</option>
+          <option value="handmade">Handmade</option>
+        </select>
+      </div>
+
+      <!-- Price Sort -->
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-medium text-stone-600">Sort by:</span>
+        <select id="sortSelect" class="px-3 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+          <option value="default">Featured</option>
+          <option value="asc">Price: Low to High</option>
+          <option value="desc">Price: High to Low</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- Products Grid -->
+    <section id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      <!-- Sample Card 1 (To test UI before JS) -->
+      <article class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+        <div class="relative h-52 bg-stone-100">
+          <img src="https://placehold.co/600x400/e7e5e4/44403c?text=Smart+Watch" alt="Smart Watch" class="w-full h-full object-cover" />
+          <span class="absolute top-3 left-3 bg-white/90 text-stone-700 text-xs font-medium px-2.5 py-1 rounded-full border border-stone-200">
+            electronics
+          </span>
+        </div>
+        <div class="p-4 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="font-semibold text-stone-900 text-lg">Smart Watch</h2>
+              <span class="font-bold text-emerald-700 text-lg">$150</span>
+            </div>
+            <p class="text-stone-500 text-sm mt-1 line-clamp-2">Water resistant smart watch with heart rate tracking.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
+            <span class="text-xs text-stone-500">In stock: 25</span>
+            <button class="px-4 py-1.5 rounded-lg bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition">
+              Buy Now
+            </button>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-stone-200 py-4 text-center text-xs text-stone-500">
+    &copy; 2026 Aura Marketplace. All rights reserved.
+  </footer>
+
+  <script src="./js/app.js"></script>
+</body>
+
+</html>
