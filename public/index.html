@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura — Curated Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="../scripts/config.js"></script>
+  <script defer src="../scripts/products.js"></script>
+  <script defer src="../scripts/auth.js"></script>
+  <script defer src="../scripts/orders.js"></script>
+  <script defer src="../scripts/main.js"></script>
+</head>
+
+<body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col">
+  
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-emerald-700 text-white font-bold flex items-center justify-center">A</span>
+        <span class="text-xl font-bold tracking-tight text-stone-900">Aura</span>
+      </a>
+  
+
+    <!-- search bar -->
+    <div class="w-full md:w-1/2 order-3 md:order-2">
+      <input 
+      class="w-full px-4 py-2 rounded-full bg-stone-100 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+      type="text" placeholder="Search products (e.g. headphones, watch)..." id="searchInput"/>
+    </div>
+
+
+    <!-- Auth / Role Buttons -->
+      <div id="navActions" class="flex items-center gap-2 order-2 md:order-3">
+        <!-- Guest Buttons (default) -->
+        <button id="openLoginBtn" class="px-4 py-1.5 text-sm font-medium text-stone-700 hover:text-emerald-700">
+          Login
+        </button>
+        <button id="openRegisterBtn" class="px-4 py-1.5 text-sm font-medium rounded-full bg-emerald-700 text-white hover:bg-emerald-800 transition">
+          Register
+        </button>
+      </div>
+
+      </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+    
+    <!-- Hero / Heading -->
+    <div class="mb-6">
+      <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">Curated goods from independent sellers</h1>
+      <p class="text-stone-500 text-sm mt-1">Discover approved products crafted and selected with care.</p>
+    </div>
+
+    <!-- Filter & Sort Bar -->
+    <div class="bg-white p-4 rounded-xl border border-stone-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      
+      <!-- Category Filter -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-sm font-medium text-stone-600">Category:</span>
+        <select id="categoryFilter" class="px-3 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+          <option value="all">All Categories</option>
+          <option value="electronics">Electronics</option>
+          <option value="home">Home & Living</option>
+          <option value="fashion">Fashion</option>
+          <option value="handmade">Handmade</option>
+        </select>
+      </div>
+
+      <!-- Price Sort -->
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-medium text-stone-600">Sort by:</span>
+        <select id="sortSelect" class="px-3 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+          <option value="default">Featured</option>
+          <option value="asc">Price: Low to High</option>
+          <option value="desc">Price: High to Low</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- Products Grid -->
+    <section id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      <!-- Sample Card 1 (To test UI before JS) -->
+      <!-- <article class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+      
+        <div class="relative h-52 bg-stone-100">
+          <img src="https://placehold.co/600x400/e7e5e4/44403c?text=Smart+Watch" alt="Smart Watch" class="w-full h-full object-cover" />
+          <span class="absolute top-3 left-3 bg-white/90 text-stone-700 text-xs font-medium px-2.5 py-1 rounded-full border border-stone-200">
+            electronics
+          </span>
+        </div>
+
+        <div class="p-4 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="font-semibold text-stone-900 text-lg">Smart Watch</h2>
+              <span class="font-bold text-emerald-700 text-lg">$150</span>
+            </div>
+            <p class="text-stone-500 text-sm mt-1 line-clamp-2">Water resistant smart watch with heart rate tracking.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
+            <span class="text-xs text-stone-500">In stock: 25</span>
+            <button class="px-4 py-1.5 rounded-lg bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition">
+              Buy Now
+            </button>
+          </div>
+        </div>
+      </article> -->
+
+    </section>
+
+  </main>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-[1px] p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-stone-200 shadow-xl p-6 relative">
+      
+      <!-- Close Button -->
+      <button
+        id="closeLoginModalBtn"
+        type="button"
+        aria-label="Close login modal"
+        class="w-8 h-8 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition text-lg leading-none"
+      >
+        &times;
+      </button>
+
+      <!-- Header -->
+      <div class="mb-5">
+        <h2 class="text-xl font-bold text-stone-900">Welcome back to Aura</h2>
+        <p class="text-sm text-stone-500 mt-1">Sign in to continue with your purchase.</p>
+      </div>
+
+      <!-- Form -->
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginEmail" class="block text-sm font-medium text-stone-700 mb-1">Email</label>
+          <input
+            id="loginEmail"
+            type="email"
+            required
+            placeholder="jane@example.com"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+          />
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-sm font-medium text-stone-700 mb-1">Password</label>
+          <input
+            id="loginPassword"
+            type="password"
+            required
+            placeholder="••••••••"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+          />
+        </div>
+
+        <p id="loginError" class="text-xs text-red-600 hidden"></p>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-lg bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition"
+        >
+          Login
+        </button>
+        <p class="text-xs text-stone-500 text-center pt-1">
+          Don't have an account?
+          <button
+            id="switchToRegisterBtn"
+            type="button"
+            class="text-emerald-700 font-medium hover:underline cursor-pointer"
+          >
+            Register
+          </button>
+        </p>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div id="registerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-[1px] p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-stone-200 shadow-xl p-6 relative">
+
+      <!-- Close Button -->
+      <button
+        id="closeRegisterModalBtn"
+        type="button"
+        aria-label="Close register modal"
+        class="w-8 h-8 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition text-lg leading-none cursor-pointer"
+      >
+        &times;
+      </button>
+
+      <!-- Header -->
+      <div class="mb-5">
+        <h2 class="text-xl font-bold text-stone-900">Create your Aura account</h2>
+        <p class="text-sm text-stone-500 mt-1">Join to discover and order curated products.</p>
+      </div>
+
+      <!-- Form -->
+      <form id="registerForm" class="space-y-4">
+        <div>
+          <label for="registerName" class="block text-sm font-medium text-stone-700 mb-1">Full Name</label>
+          <input
+            id="registerName"
+            type="text"
+            required
+            placeholder="Jane Doe"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+          />
+        </div>
+
+        <div>
+          <label for="registerEmail" class="block text-sm font-medium text-stone-700 mb-1">Email</label>
+          <input
+            id="registerEmail"
+            type="email"
+            required
+            placeholder="jane@example.com"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+          />
+        </div>
+
+        <div>
+          <label for="registerPassword" class="block text-sm font-medium text-stone-700 mb-1">Password</label>
+          <input
+            id="registerPassword"
+            type="password"
+            required
+            minlength="4"
+            placeholder="••••••••"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+          />
+        </div>
+
+        <p id="registerError" class="text-xs text-red-600 hidden"></p>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-lg bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition cursor-pointer"
+        >
+          Register
+        </button>
+
+        <p class="text-xs text-stone-500 text-center pt-1">
+          Already have an account?
+          <button
+            id="switchToLoginBtn"
+            type="button"
+            class="text-emerald-700 font-medium hover:underline cursor-pointer"
+          >
+            Login
+          </button>
+        </p>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Order Confirmation Modal -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-[1px] p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-stone-200 shadow-xl p-6 relative">
+
+      <!-- Close Button -->
+      <button
+        id="closeOrderModalBtn"
+        type="button"
+        aria-label="Close order modal"
+        class="w-8 h-8 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition text-lg leading-none cursor-pointer"
+      >
+        &times;
+      </button>
+
+      <!-- Step 1: Order Review -->
+      <div id="orderReviewStep">
+        <div class="mb-4">
+          <h2 class="text-xl font-bold text-stone-900">Confirm your order</h2>
+          <p class="text-sm text-stone-500 mt-1">Review item details before placing your order.</p>
+        </div>
+
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-stone-50 border border-stone-200 mb-4">
+          <img
+            id="orderProductImg"
+            src=""
+            alt="Product"
+            class="w-16 h-16 rounded-lg object-cover bg-stone-200 shrink-0"
+          />
+          <div class="min-w-0 flex-1">
+            <h3 id="orderProductTitle" class="font-semibold text-stone-900 text-sm truncate"></h3>
+            <p id="orderProductStock" class="text-xs text-stone-500 mt-0.5"></p>
+            <p id="orderProductUnitPrice" class="text-sm font-bold text-emerald-700 mt-1"></p>
+          </div>
+        </div>
+
+        <div class="space-y-3 mb-5">
+          <div class="flex items-center justify-between">
+            <label for="orderQuantity" class="text-sm font-medium text-stone-700">Quantity</label>
+            <input
+              id="orderQuantity"
+              type="number"
+              min="1"
+              value="1"
+              class="w-20 px-3 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+            />
+          </div>
+
+          <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
+            <span class="text-sm font-medium text-stone-600">Total Amount</span>
+            <span id="orderTotalPrice" class="text-lg font-bold text-stone-900">$0</span>
+          </div>
+        </div>
+
+        <p id="orderError" class="text-xs text-red-600 mb-3 hidden"></p>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="cancelOrderBtn"
+            type="button"
+            class="w-1/3 py-2.5 rounded-lg border border-stone-200 text-stone-700 text-sm font-medium hover:bg-stone-100 transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            id="confirmOrderBtn"
+            type="button"
+            class="w-2/3 py-2.5 rounded-lg bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition cursor-pointer"
+          >
+            Confirm & Pay
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Order Success -->
+      <div id="orderSuccessStep" class="hidden text-center py-4">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+          &#10003;
+        </div>
+        <h3 class="text-lg font-bold text-stone-900">Order Confirmed!</h3>
+        <p id="orderSuccessMsg" class="text-sm text-stone-500 mt-1 mb-5"></p>
+        <button
+          id="doneOrderBtn"
+          type="button"
+          class="w-full py-2.5 rounded-lg bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition cursor-pointer"
+        >
+          Continue Shopping
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Add Product Modal (Sell Item) -->
+  <div id="addProductModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-[1px] p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-stone-200 shadow-xl p-6 relative max-h-[90vh] overflow-y-auto">
+
+      <!-- Close Button -->
+      <button
+        id="closeAddProductModalBtn"
+        type="button"
+        aria-label="Close add product modal"
+        class="w-8 h-8 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition text-lg leading-none cursor-pointer"
+      >
+        &times;
+      </button>
+
+      <!-- Header -->
+      <div class="mb-4">
+        <h2 class="text-xl font-bold text-stone-900">List a new product</h2>
+        <p class="text-sm text-stone-500 mt-1">Your item will appear in Aura once approved by an admin.</p>
+      </div>
+
+      <!-- Form -->
+      <form id="addProductForm" class="space-y-3.5">
+        <div>
+          <label for="productTitle" class="block text-sm font-medium text-stone-700 mb-1">Product Title</label>
+          <input
+            id="productTitle"
+            type="text"
+            required
+            placeholder="e.g. Ceramic Pour-Over Set"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="productPrice" class="block text-sm font-medium text-stone-700 mb-1">Price ($)</label>
+            <input
+              id="productPrice"
+              type="number"
+              min="1"
+              step="0.01"
+              required
+              placeholder="45"
+              class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+            />
+          </div>
+
+          <div>
+            <label for="productStock" class="block text-sm font-medium text-stone-700 mb-1">Stock</label>
+            <input
+              id="productStock"
+              type="number"
+              min="1"
+              required
+              placeholder="10"
+              class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="productCategory" class="block text-sm font-medium text-stone-700 mb-1">Category</label>
+          <select
+            id="productCategory"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+          >
+            <option value="electronics">Electronics</option>
+            <option value="home">Home & Living</option>
+            <option value="fashion">Fashion</option>
+            <option value="handmade">Handmade</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="productImage" class="block text-sm font-medium text-stone-700 mb-1">Image URL (optional)</label>
+          <input
+            id="productImage"
+            type="url"
+            placeholder="https://example.com/image.jpg"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+          />
+        </div>
+
+        <div>
+          <label for="productDescription" class="block text-sm font-medium text-stone-700 mb-1">Description</label>
+          <textarea
+            id="productDescription"
+            rows="2"
+            required
+            placeholder="Describe key features, materials, or condition..."
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+          ></textarea>
+        </div>
+
+        <p id="addProductMsg" class="text-xs hidden"></p>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-lg bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition cursor-pointer"
+        >
+          Submit for Approval
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- My Orders Modal -->
+  <div id="myOrdersModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-[1px] p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl border border-stone-200 shadow-xl p-6 relative max-h-[85vh] flex flex-col">
+
+      <!-- Close Button -->
+      <button
+        id="closeMyOrdersModalBtn"
+        type="button"
+        aria-label="Close my orders modal"
+        class="w-8 h-8 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition text-lg leading-none cursor-pointer"
+      >
+        &times;
+      </button>
+
+      <!-- Header -->
+      <div class="mb-4">
+        <h2 class="text-xl font-bold text-stone-900">My Orders</h2>
+        <p class="text-sm text-stone-500 mt-1">Track your purchase history and order status.</p>
+      </div>
+
+      <!-- Orders List Container -->
+      <div id="myOrdersList" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-stone-200 py-4 text-center text-xs text-stone-500">
+    &copy; 2026 Aura Marketplace. All rights reserved.
+  </footer>
+
+  <!-- <script src="./js/app.js"></script> -->
+</body>
+
+</html>
