@@ -231,10 +231,11 @@ async function checkBannedUser() {
   if (!currentUser) return;
 
   const response = await fetch(`${API_URL}/users/${currentUser.id}`);
-  if (!response.ok) return;
+  if (!response.ok && response.status !== 404) return;
 
-  const user = await response.json();
-  if (user.isActive === false) {
+  // 404 means the admin deleted this account
+  const user = response.ok ? await response.json() : null;
+  if (!user || user.isActive === false) {
     localStorage.removeItem("currentUser");
     window.location.reload();
   }

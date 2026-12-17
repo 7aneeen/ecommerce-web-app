@@ -52,6 +52,19 @@ async function toggleUserBan(user) {
   }
 }
 
+async function deleteUser(user) {
+  if (!confirm(`Delete ${user.name}? This also removes their orders.`)) return;
+
+  try {
+    const res = await fetch(`${API_URL}/users/${user.id}`, { method: "DELETE" });
+    if (!res.ok) throw new Error("Failed to delete user");
+    await loadAdminDashboardData();
+  } catch (err) {
+    console.error("Delete user error:", err);
+    alert("Could not delete user right now.");
+  }
+}
+
 async function setProductApproval(productId, isApproved, isRejected = false) {
   try {
     const res = await fetch(`${API_URL}/products/${productId}`, {
@@ -112,7 +125,17 @@ function renderAdminUsers(users) {
     banBtn.textContent = isActive ? "Ban User" : "Unban User";
     banBtn.addEventListener("click", () => toggleUserBan(user));
 
-    row.append(info, banBtn);
+    const actions = createEl("div", "flex items-center gap-2");
+    actions.append(banBtn);
+
+    if (!isActive) {
+      const deleteBtn = createEl("button", "px-3.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100 transition cursor-pointer", "Delete");
+      deleteBtn.type = "button";
+      deleteBtn.addEventListener("click", () => deleteUser(user));
+      actions.append(deleteBtn);
+    }
+
+    row.append(info, actions);
     container.append(row);
   }
 }
@@ -173,13 +196,16 @@ function createAdminProductCard(product, isPendingSection) {
     actions.append(unapproveBtn);
   }
 
-  const deleteBtn = document.createElement("button");
-  deleteBtn.type = "button";
-  deleteBtn.className =
-    "px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100 transition cursor-pointer";
-  deleteBtn.textContent = "Delete";
-  deleteBtn.addEventListener("click", () => deleteProductById(product.id));
-  actions.append(deleteBtn);
+  // a new product is approved or rejected first, delete shows after that
+  if (!isPendingSection || product.isRejected) {
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className =
+      "px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100 transition cursor-pointer";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.addEventListener("click", () => deleteProductById(product.id));
+    actions.append(deleteBtn);
+  }
 
   row.append(info, actions);
   return row;
