@@ -14,8 +14,7 @@ function closeOrderModal() {
   const orderModal = document.querySelector("#orderModal");
   if (!orderModal) return;
 
-  orderModal.classList.add("hidden");
-  orderModal.classList.remove("flex");
+  hideModal(orderModal);
   selectedOrderProduct = null;
 }
 
@@ -53,9 +52,9 @@ async function openOrderModal(productId) {
     quantityInput.max = availableStock > 0 ? availableStock : 1;
     updateOrderTotal();
 
-    orderError?.classList.add("hidden");
-    reviewStep?.classList.remove("hidden");
-    successStep?.classList.add("hidden");
+    orderError.classList.add("hidden");
+    reviewStep.classList.remove("hidden");
+    successStep.classList.add("hidden");
 
     const confirmBtn = document.querySelector("#confirmOrderBtn");
     if (availableStock <= 0) {
@@ -68,8 +67,7 @@ async function openOrderModal(productId) {
       confirmBtn.classList.remove("opacity-50", "cursor-not-allowed");
     }
 
-    orderModal.classList.remove("hidden");
-    orderModal.classList.add("flex");
+    showModal(orderModal);
   } catch (error) {
     console.error("Error opening order modal:", error);
     alert("Could not load product details. Please try again.");
@@ -83,20 +81,18 @@ async function handleConfirmOrder() {
 
   if (!currentUser || !selectedOrderProduct) return;
 
-  const quantity = Number(quantityInput?.value) || 0;
+  const quantity = Number(quantityInput.value) || 0;
   const availableStock = Number(selectedOrderProduct.stock) || 0;
 
-  orderError?.classList.add("hidden");
+  orderError.classList.add("hidden");
 
-  if (quantity < 1 || quantity > availableStock) {
-    if (orderError) {
-      orderError.textContent = `Please enter a quantity between 1 and ${availableStock}.`;
-      orderError.classList.remove("hidden");
-    }
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > availableStock) {
+    orderError.textContent = `Please enter a quantity between 1 and ${availableStock}.`;
+    orderError.classList.remove("hidden");
     return;
   }
 
-  const totalPrice = (Number(selectedOrderProduct.price) || 0) * quantity;
+  const totalAmount = Number((selectedOrderProduct.price * quantity).toFixed(2));
 
   const newOrder = {
     userId: currentUser.id,
@@ -105,7 +101,7 @@ async function handleConfirmOrder() {
     productTitle: selectedOrderProduct.title,
     price: selectedOrderProduct.price,
     quantity,
-    totalPrice,
+    totalAmount,
     status: "confirmed",
     createdAt: new Date().toISOString(),
   };
@@ -123,8 +119,7 @@ async function handleConfirmOrder() {
       throw new Error("Failed to place order");
     }
 
-    // تحديث المخزون في db.json
-    await fetch(`${API_URL}/products/${selectedOrderProduct.id}`, {
+    const stockResponse = await fetch(`${API_URL}/products/${selectedOrderProduct.id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -133,19 +128,18 @@ async function handleConfirmOrder() {
         stock: availableStock - quantity,
       }),
     });
+    if (!stockResponse.ok) throw new Error("Failed to update stock");
 
-    document.querySelector("#orderReviewStep")?.classList.add("hidden");
-    document.querySelector("#orderSuccessStep")?.classList.remove("hidden");
+    document.querySelector("#orderReviewStep").classList.add("hidden");
+    document.querySelector("#orderSuccessStep").classList.remove("hidden");
     document.querySelector("#orderSuccessMsg").textContent =
-      `Your order for ${quantity}x "${selectedOrderProduct.title}" ($${totalPrice}) has been placed successfully.`;
+      `Your order for ${quantity}x "${selectedOrderProduct.title}" ($${totalAmount}) has been placed successfully.`;
 
     loadProducts();
   } catch (error) {
     console.error("Confirm order error:", error);
-    if (orderError) {
-      orderError.textContent = "Could not complete payment right now. Please try again.";
-      orderError.classList.remove("hidden");
-    }
+    orderError.textContent = "Could not complete payment right now. Please try again.";
+    orderError.classList.remove("hidden");
   }
 }
 
@@ -156,32 +150,29 @@ async function processPendingPurchase() {
   if (!currentUser || !pendingBuyProductId) return;
 
   localStorage.removeItem("pendingBuyProductId");
+
+  if (currentUser.role === "admin") {
+    return;
+  }
+
   await openOrderModal(pendingBuyProductId);
 }
-
 
 function closeMyOrdersModal() {
   const modal = document.querySelector("#myOrdersModal");
   if (!modal) return;
 
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
+  hideModal(modal);
 }
 
 function createOrderItemCard(order) {
-  const item = document.createElement("div");
-  item.className =
-    "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3";
+  const item = createEl("div", "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3");
 
-  const infoCol = document.createElement("div");
-  infoCol.className = "min-w-0";
+  const infoCol = createEl("div", "min-w-0");
 
-  const title = document.createElement("h3");
-  title.className = "font-semibold text-stone-900 text-sm truncate";
-  title.textContent = order.productTitle || "Product";
+  const title = createEl("h3", "font-semibold text-stone-900 text-sm truncate", order.productTitle || "Product");
 
-  const meta = document.createElement("p");
-  meta.className = "text-xs text-stone-500 mt-0.5";
+  const meta = createEl("p", "text-xs text-stone-500 mt-0.5");
   const qty = order.quantity ?? 1;
   const dateText = order.createdAt
     ? new Date(order.createdAt).toLocaleDateString()
@@ -190,19 +181,14 @@ function createOrderItemCard(order) {
 
   infoCol.append(title, meta);
 
-  const rightCol = document.createElement("div");
-  rightCol.className = "text-right shrink-0";
+  const rightCol = createEl("div", "text-right shrink-0");
 
-  const total = document.createElement("p");
-  total.className = "font-bold text-emerald-700 text-sm";
+  const total = createEl("p", "font-bold text-emerald-700 text-sm");
   const computedTotal =
-    order.totalPrice ?? (Number(order.price) || 0) * (Number(order.quantity) || 1);
+    order.totalAmount;
   total.textContent = `$${computedTotal}`;
 
-  const statusBadge = document.createElement("span");
-  statusBadge.className =
-    "inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 capitalize";
-  statusBadge.textContent = order.status || "confirmed";
+  const statusBadge = createEl("span", "inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 capitalize", order.status || "confirmed");
 
   rightCol.append(total, statusBadge);
   item.append(infoCol, rightCol);
@@ -217,10 +203,7 @@ function renderMyOrders(orders) {
   listContainer.textContent = "";
 
   if (!orders || orders.length === 0) {
-    const emptyBox = document.createElement("div");
-    emptyBox.className =
-      "p-6 rounded-xl border border-dashed border-stone-200 text-center text-sm text-stone-500";
-    emptyBox.textContent = "You haven't placed any orders yet.";
+    const emptyBox = createEl("div", "p-6 rounded-xl border border-dashed border-stone-200 text-center text-sm text-stone-500", "You haven't placed any orders yet.");
     listContainer.append(emptyBox);
     return;
   }
@@ -238,13 +221,10 @@ async function openMyOrdersModal() {
   if (!currentUser || !modal || !listContainer) return;
 
   listContainer.textContent = "";
-  const loadingMsg = document.createElement("p");
-  loadingMsg.className = "text-sm text-stone-500 text-center py-6";
-  loadingMsg.textContent = "Loading your orders...";
+  const loadingMsg = createEl("p", "text-sm text-stone-500 text-center py-6", "Loading your orders...");
   listContainer.append(loadingMsg);
 
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
+  showModal(modal);
 
   try {
     const response = await fetch(
@@ -262,9 +242,7 @@ async function openMyOrdersModal() {
   } catch (error) {
     console.error("Error loading user orders:", error);
     listContainer.textContent = "";
-    const errMsg = document.createElement("p");
-    errMsg.className = "text-sm text-red-600 text-center py-6";
-    errMsg.textContent = "Could not load your orders right now.";
+    const errMsg = createEl("p", "text-sm text-red-600 text-center py-6", "Could not load your orders right now.");
     listContainer.append(errMsg);
   }
 }

@@ -4,8 +4,7 @@ function openLoginModal() {
   if (!loginModal) return;
 
   loginError.classList.add("hidden");
-  loginModal.classList.remove("hidden");
-  loginModal.classList.add("flex");
+  showModal(loginModal);
 }
 
 function closeLoginModal() {
@@ -13,9 +12,8 @@ function closeLoginModal() {
   const loginForm = document.querySelector("#loginForm");
   if (!loginModal) return;
 
-  loginModal.classList.add("hidden");
-  loginModal.classList.remove("flex");
-  loginForm?.reset();
+  hideModal(loginModal);
+  loginForm.reset();
 }
 
 function openRegisterModal() {
@@ -23,9 +21,8 @@ function openRegisterModal() {
   const registerError = document.querySelector("#registerError");
   if (!registerModal) return;
 
-  registerError?.classList.add("hidden");
-  registerModal.classList.remove("hidden");
-  registerModal.classList.add("flex");
+  registerError.classList.add("hidden");
+  showModal(registerModal);
 }
 
 function closeRegisterModal() {
@@ -33,9 +30,8 @@ function closeRegisterModal() {
   const registerForm = document.querySelector("#registerForm");
   if (!registerModal) return;
 
-  registerModal.classList.add("hidden");
-  registerModal.classList.remove("flex");
-  registerForm?.reset();
+  hideModal(registerModal);
+  registerForm.reset();
 }
 
 async function handleRegisterSubmit(event) {
@@ -46,61 +42,35 @@ async function handleRegisterSubmit(event) {
   const passwordInput = document.querySelector("#registerPassword");
   const registerError = document.querySelector("#registerError");
 
-  const name = nameInput.value.trim() || "";
-  const email = emailInput.value.trim().toLowerCase() || "";
-  const password = passwordInput.value || "";
+  const name = nameInput.value.trim();
+  const email = emailInput.value.trim().toLowerCase();
+  const password = passwordInput.value;
 
-  registerError?.classList.add("hidden");
+  registerError.classList.add("hidden");
 
   try {
-    const usersResponse = await fetch(`${API_URL}/users`);
-    if (!usersResponse.ok) {
-      throw new Error("Failed to check existing users");
-    }
+    // json-server-auth hashes the password and rejects used emails
+    const response = await fetch(`${API_URL}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password, role: "user", isActive: true }),
+    });
+    const data = await response.json();
 
-    const existingUsers = await usersResponse.json();
-    const emailExists = existingUsers.some(
-      (user) => user.email?.toLowerCase() === email
-    );
-
-    if (emailExists) {
-      if (registerError) {
-        registerError.textContent = "This email is already registered.";
-        registerError.classList.remove("hidden");
-      }
+    if (!response.ok) {
+      // on errors the server sends back a plain message
+      registerError.textContent = data;
+      registerError.classList.remove("hidden");
       return;
     }
 
-    const newUser = {
-      name,
-      email,
-      password,
-      role: "user",
-      isActive: true,
-    };
-
-    const createResponse = await fetch(`${API_URL}/users`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(newUser),
-    });
-
-    if (!createResponse.ok) {
-      throw new Error("Failed to register user");
-    }
-
-    const createdUser = await createResponse.json();
-    localStorage.setItem("currentUser", JSON.stringify(createdUser));
+    saveSession(data);
     closeRegisterModal();
     window.location.reload();
   } catch (error) {
     console.error("Register error:", error);
-    if (registerError) {
-      registerError.textContent = "Could not create account right now. Please try again.";
-      registerError.classList.remove("hidden");
-    }
+    registerError.textContent = "Could not create account right now. Please try again.";
+    registerError.classList.remove("hidden");
   }
 }
 
@@ -111,52 +81,45 @@ async function handleLoginSubmit(event) {
   const passwordInput = document.querySelector("#loginPassword");
   const loginError = document.querySelector("#loginError");
 
-  const email = emailInput?.value.trim().toLowerCase() || "";
-  const password = passwordInput?.value || "";
+  const email = emailInput.value.trim().toLowerCase();
+  const password = passwordInput.value;
 
-  loginError?.classList.add("hidden");
+  loginError.classList.add("hidden");
 
   try {
-    const response = await fetch(`${API_URL}/users`);
+    const response = await fetch(`${API_URL}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
     if (!response.ok) {
-      throw new Error("Failed to fetch users");
-    }
-
-    const users = await response.json();
-    const matchedUser = users.find(
-      (user) =>
-        user.email?.toLowerCase() === email &&
-        user.password === password
-    );
-
-    if (!matchedUser) {
-      if (loginError) {
-        loginError.textContent = "Invalid email or password.";
-        loginError.classList.remove("hidden");
-      }
+      loginError.textContent = "Invalid email or password.";
+      loginError.classList.remove("hidden");
       return;
     }
 
-    if (matchedUser.isActive === false) {
-      if (loginError) {
-        loginError.textContent = "This account is inactive.";
-        loginError.classList.remove("hidden");
-      }
+    const data = await response.json();
+    if (data.user.isActive === false) {
+      loginError.textContent = "This account is inactive.";
+      loginError.classList.remove("hidden");
       return;
     }
 
-    localStorage.setItem("currentUser", JSON.stringify(matchedUser));
+    saveSession(data);
     closeLoginModal();
     window.location.reload();
   } catch (error) {
     console.error("Login error:", error);
-    if (loginError) {
-      loginError.textContent = "Could not sign in right now. Please try again.";
-      loginError.classList.remove("hidden");
-    }
+    loginError.textContent = "Could not sign in right now. Please try again.";
+    loginError.classList.remove("hidden");
   }
 }
 
+function saveSession({ accessToken, user }) {
+  localStorage.setItem("accessToken", accessToken);
+  localStorage.setItem("currentUser", JSON.stringify(user));
+}
 
 function getCurrentUser() {
   try {
@@ -171,19 +134,11 @@ function getCurrentUser() {
 function createUserAccountChip(currentUser) {
   const displayName = currentUser.name || currentUser.email || "Account";
 
-  const userAccountChip = document.createElement("div");
-  userAccountChip.className =
-    "flex items-center gap-2 bg-stone-100 border border-stone-200 pl-1.5 pr-3 py-1 rounded-full";
+  const userAccountChip = createEl("div", "flex items-center gap-2 bg-stone-100 border border-stone-200 pl-1.5 pr-3 py-1 rounded-full");
 
-  const avatarCircle = document.createElement("span");
-  avatarCircle.className =
-    "w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0";
-  avatarCircle.textContent = displayName.trim().charAt(0).toUpperCase();
+  const avatarCircle = createEl("span", "w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0", displayName.trim().charAt(0).toUpperCase());
 
-  const userNameText = document.createElement("span");
-  userNameText.className =
-    "text-xs sm:text-sm font-medium text-stone-700 max-w-[120px] truncate";
-  userNameText.textContent = displayName;
+  const userNameText = createEl("span", "text-xs sm:text-sm font-medium text-stone-700 max-w-[120px] truncate", displayName);
 
   userAccountChip.append(avatarCircle, userNameText);
   return userAccountChip;
@@ -197,28 +152,60 @@ function renderNavbarAuth() {
 
   if (!navActions) return;
 
-  document.querySelector("#userAuthBox")?.remove();
+  const existingAuthBox = document.querySelector("#userAuthBox");
+  if (existingAuthBox) {
+    existingAuthBox.remove();
+  }
 
   if (!currentUser) {
-    openLoginBtn?.classList.remove("hidden");
-    openRegisterBtn?.classList.remove("hidden");
+    openLoginBtn.classList.remove("hidden");
+    openRegisterBtn.classList.remove("hidden");
     return;
   }
 
-  openLoginBtn?.classList.add("hidden");
-  openRegisterBtn?.classList.add("hidden");
+  openLoginBtn.classList.add("hidden");
+  openRegisterBtn.classList.add("hidden");
 
   const authBox = document.createElement("div");
   authBox.id = "userAuthBox";
-  authBox.className = "flex items-center gap-2 sm:gap-3";
+  authBox.className = "flex flex-wrap items-center gap-2";
 
-  const sellProductBtn = document.createElement("button");
-  sellProductBtn.type = "button";
-  sellProductBtn.id = "openSellProductBtn";
-  sellProductBtn.className =
-    "px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs sm:text-sm font-medium hover:bg-emerald-800 transition cursor-pointer";
-  sellProductBtn.textContent = "+ Sell Product";
-  sellProductBtn.addEventListener("click", openAddProductModal);
+  const authItems = [];
+
+  if (currentUser.role === "admin") {
+    const adminLink = document.createElement("a");
+    adminLink.href = "./admin.html";
+    adminLink.className =
+      "px-3.5 py-1.5 rounded-full bg-stone-900 text-white text-xs sm:text-sm font-medium hover:bg-stone-800 transition";
+    adminLink.textContent = "Admin Panel";
+    authItems.push(adminLink);
+  } else {
+    const sellProductBtn = document.createElement("button");
+    sellProductBtn.type = "button";
+    sellProductBtn.id = "openSellProductBtn";
+    sellProductBtn.className =
+      "px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs sm:text-sm font-medium hover:bg-emerald-800 transition cursor-pointer";
+    sellProductBtn.textContent = "+ Sell Product";
+    sellProductBtn.addEventListener("click", openAddProductModal);
+
+    const myProductsBtn = document.createElement("button");
+    myProductsBtn.type = "button";
+    myProductsBtn.id = "openMyProductsBtn";
+    myProductsBtn.className =
+      "px-3 py-1.5 rounded-full border border-stone-200 bg-white text-stone-700 text-xs sm:text-sm font-medium hover:bg-stone-100 transition cursor-pointer";
+    myProductsBtn.textContent = "My Products";
+    myProductsBtn.addEventListener("click", openMyProductsModal);
+
+    const myOrdersBtn = document.createElement("button");
+    myOrdersBtn.type = "button";
+    myOrdersBtn.id = "openMyOrdersBtn";
+    myOrdersBtn.className =
+      "px-3 py-1.5 rounded-full border border-stone-200 bg-white text-stone-700 text-xs sm:text-sm font-medium hover:bg-stone-100 transition cursor-pointer";
+    myOrdersBtn.textContent = "My Orders";
+    myOrdersBtn.addEventListener("click", openMyOrdersModal);
+
+    authItems.push(sellProductBtn, myProductsBtn, myOrdersBtn);
+  }
 
   const userAccountChip = createUserAccountChip(currentUser);
 
@@ -226,74 +213,29 @@ function renderNavbarAuth() {
   logoutBtn.type = "button";
   logoutBtn.id = "logoutBtn";
   logoutBtn.className =
-    "px-3.5 py-1.5 rounded-full border border-stone-200 text-stone-700 text-xs sm:text-sm font-medium hover:bg-stone-100 transition cursor-pointer";
+    "px-3 py-1.5 rounded-full border border-stone-200 bg-white text-stone-700 text-xs sm:text-sm font-medium hover:bg-stone-100 transition cursor-pointer";
   logoutBtn.textContent = "Logout";
   logoutBtn.addEventListener("click", () => {
     localStorage.removeItem("currentUser");
     window.location.reload();
   });
 
-  const myOrdersBtn = document.createElement("button");
-  myOrdersBtn.type = "button";
-  myOrdersBtn.id = "openMyOrdersBtn";
-  myOrdersBtn.className =
-    "px-3.5 py-1.5 rounded-full border border-stone-200 text-stone-700 text-xs sm:text-sm font-medium hover:bg-stone-100 transition cursor-pointer";
-  myOrdersBtn.textContent = "My Orders";
-  myOrdersBtn.addEventListener("click", openMyOrdersModal);
-
-  authBox.append(sellProductBtn, myOrdersBtn, userAccountChip, logoutBtn);
+  authItems.push(userAccountChip, logoutBtn);
+  authBox.append(...authItems);
   navActions.append(authBox);
 }
 
-// function renderNavbarAuth() {
-//   const currentUser = getCurrentUser();
-//   const navActions = document.querySelector("#navActions");
-//   const openLoginBtn = document.querySelector("#openLoginBtn");
-//   const openRegisterBtn = document.querySelector("#openRegisterBtn");
+// log the user out if the admin banned them after they signed in
+async function checkBannedUser() {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return;
 
-//   if (!navActions) return;
+  const response = await fetch(`${API_URL}/users/${currentUser.id}`);
+  if (!response.ok) return;
 
-//   if (!currentUser) {
-//     openLoginBtn?.classList.remove("hidden");
-//     openRegisterBtn?.classList.remove("hidden");
-//     document.querySelector("#userAuthBox")?.remove();
-//     return;
-//   }
-
-//   openLoginBtn?.classList.add("hidden");
-//   openRegisterBtn?.classList.add("hidden");
-//   document.querySelector("#userAuthBox")?.remove();
-
-//   const authBox = document.createElement("div");
-//   authBox.id = "userAuthBox";
-//   authBox.className = "flex items-center gap-2 sm:gap-3";
-
-//   const userNameBadge = document.createElement("span");
-//   userNameBadge.className =
-//     "text-xs sm:text-sm font-medium text-stone-100 bg-emerald-700 border border-emerald-700 px-3 py-1.5 rounded-full";
-//   userNameBadge.textContent = currentUser.name || currentUser.email || "Account";
-
-  
-//   const sellProductBtn = document.createElement("button");
-//   sellProductBtn.type = "button";
-//   sellProductBtn.id = "openSellProductBtn";
-//   sellProductBtn.className =
-//     "px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs sm:text-sm font-medium hover:bg-emerald-800 transition cursor-pointer";
-//   sellProductBtn.textContent = "+ Sell Product";
-//   sellProductBtn.addEventListener("click", openAddProductModal);
-
-//   const logoutBtn = document.createElement("button");
-//   logoutBtn.type = "button";
-//   logoutBtn.id = "logoutBtn";
-//   logoutBtn.className =
-//     "px-3.5 py-1.5 rounded-full border border-stone-200 text-stone-700 text-xs sm:text-sm font-medium hover:bg-stone-100 transition cursor-pointer";
-//   logoutBtn.textContent = "Logout";
-
-//   logoutBtn.addEventListener("click", () => {
-//     localStorage.removeItem("currentUser");
-//     window.location.reload();
-//   });
-
-//   authBox.append(sellProductBtn, userNameBadge, logoutBtn);
-//   navActions.append(authBox);
-// }
+  const user = await response.json();
+  if (user.isActive === false) {
+    localStorage.removeItem("currentUser");
+    window.location.reload();
+  }
+}

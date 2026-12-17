@@ -4,7 +4,7 @@
       "id": 1,
       "name": "Jane Doe",
       "role": "user",
-      "isActive": true,
+      "isActive": false,
       "email": "jane@example.com",
       "password": "hashed_password"
     },
@@ -20,9 +20,17 @@
       "name": "Haneen Alaa",
       "email": "haneen@gmail.com",
       "password": "haneen@iti",
-      "role": "user",
+      "role": "admin",
       "isActive": true,
       "id": 3
+    },
+    {
+      "name": "Sama",
+      "email": "sama@gmail.com",
+      "password": "sama@iti",
+      "role": "user",
+      "isActive": true,
+      "id": 4
     }
   ],
   "products": [
@@ -123,7 +131,7 @@
       "sellerId": 2,
       "price": 42,
       "stock": 15,
-      "isApproved": false
+      "isApproved": true
     },
     {
       "title": "Chunky Everyday Running Sneakers",
@@ -137,6 +145,19 @@
       "isApproved": false,
       "createdAt": "2026-12-16T21:50:57.622Z",
       "id": 10
+    },
+    {
+      "title": "any product",
+      "price": 77,
+      "stock": 77,
+      "category": "electronics",
+      "image": "",
+      "description": "any product",
+      "sellerId": 4,
+      "sellerName": "Sama",
+      "isApproved": false,
+      "createdAt": "2026-12-16T23:47:23.201Z",
+      "id": 11
     }
   ],
   "orders": [

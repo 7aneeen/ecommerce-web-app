@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura — Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="../scripts/config.js"></script>
+  <script defer src="../scripts/utils.js"></script>
+  <script defer src="../scripts/auth.js"></script>
+  <script defer src="../scripts/admin.js"></script>
+</head>
+
+<body class="bg-stone-50 text-stone-900 min-h-screen">
+
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-stone-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="./index.html" class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-emerald-700 text-white font-bold flex items-center justify-center text-sm">
+            A
+          </span>
+          <span class="font-bold text-lg tracking-tight text-stone-900">Aura</span>
+        </a>
+        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">
+          Admin Dashboard
+        </span>
+      </div>
+
+      <div id="adminNavActions" class="flex items-center gap-2 sm:gap-3">
+        <a href="./index.html"
+          class="px-3.5 py-1.5 rounded-full border border-stone-200 text-stone-700 text-xs sm:text-sm font-medium hover:bg-stone-100 transition">
+          Storefront
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="adminDashboardMain" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl border border-stone-200 p-5">
+        <p class="text-xs font-medium text-stone-500">Total Users</p>
+        <p id="statUsersCount" class="text-2xl font-bold text-stone-900 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-stone-200 p-5">
+        <p class="text-xs font-medium text-stone-500">Pending Products</p>
+        <p id="statPendingCount" class="text-2xl font-bold text-amber-700 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-stone-200 p-5">
+        <p class="text-xs font-medium text-stone-500">Total Orders</p>
+        <p id="statOrdersCount" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-stone-200 p-6">
+      <div class="mb-4">
+        <h2 class="text-lg font-bold text-stone-900">Users Management</h2>
+        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">View registered users and toggle active or banned status.
+        </p>
+      </div>
+      <div id="adminUsersList" class="space-y-2.5"></div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-stone-200 p-6 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-stone-900">Products Moderation</h2>
+          <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Approve, reject, edit, view orders, add new products, and
+            remove violating items.</p>
+        </div>
+        <button id="openAdminAddProductBtn" type="button"
+          class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs sm:text-sm font-medium hover:bg-emerald-800 transition cursor-pointer">
+          + Add Product
+        </button>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-bold text-stone-800 mb-2.5">Pending / Rejected Products</h3>
+        <div id="adminPendingProducts" class="space-y-2.5"></div>
+      </div>
+
+      <div class="pt-4 border-t border-stone-100">
+        <h3 class="text-sm font-bold text-stone-800 mb-2.5">Approved Products</h3>
+        <div id="adminApprovedProducts" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-stone-200 p-6">
+      <div class="mb-4">
+        <h2 class="text-lg font-bold text-stone-900">Orders Overview</h2>
+        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">All orders placed across the platform.</p>
+      </div>
+      <div id="adminOrdersList" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <div id="adminAddProductModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-[1px] p-4">
+    <div
+      class="bg-white w-full max-w-md rounded-2xl border border-stone-200 shadow-xl p-6 relative max-h-[90vh] overflow-y-auto">
+
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-stone-900">Add Approved Product</h3>
+          <p class="text-xs text-stone-500 mt-0.5">Published directly to the storefront.</p>
+        </div>
+        <button id="closeAdminAddProductBtn" type="button" aria-label="Close modal"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition text-lg leading-none cursor-pointer">
+          &times;
+        </button>
+      </div>
+
+      <form id="adminAddProductForm" class="space-y-3.5">
+        <div>
+          <label for="adminProdTitle" class="block text-sm font-medium text-stone-700 mb-1">Title</label>
+          <input id="adminProdTitle" type="text" required placeholder="e.g. Wireless Headphones"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="adminProdPrice" class="block text-sm font-medium text-stone-700 mb-1">Price ($)</label>
+            <input id="adminProdPrice" type="number" min="1" step="0.01" required placeholder="99"
+              class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white" />
+          </div>
+
+          <div>
+            <label for="adminProdStock" class="block text-sm font-medium text-stone-700 mb-1">Stock</label>
+            <input id="adminProdStock" type="number" min="1" required placeholder="15"
+              class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <label for="adminProdCategory" class="block text-sm font-medium text-stone-700 mb-1">Category</label>
+          <select id="adminProdCategory"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white">
+            <option value="electronics">Electronics</option>
+            <option value="home">Home & Living</option>
+            <option value="fashion">Fashion</option>
+            <option value="handmade">Handmade</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="adminProdImageFile" class="block text-sm font-medium text-stone-700 mb-1">Image (File or
+            URL)</label>
+          <input id="adminProdImageFile" type="file" accept="image/*"
+            class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-stone-100 file:text-stone-700 hover:file:bg-stone-200 mb-2" />
+          <input id="adminProdImageUrl" type="url" placeholder="Or paste image URL (optional)"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white" />
+        </div>
+
+        <div>
+          <label for="adminProdDesc" class="block text-sm font-medium text-stone-700 mb-1">Description</label>
+          <textarea id="adminProdDesc" rows="2" required placeholder="Product details..."
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"></textarea>
+        </div>
+
+        <p id="adminAddProdMsg" class="text-xs hidden"></p>
+
+        <button type="submit"
+          class="w-full py-2.5 rounded-lg bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition cursor-pointer">
+          Create Product
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <div id="adminEditProductModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-[1px] p-4">
+    <div
+      class="bg-white w-full max-w-md rounded-2xl border border-stone-200 shadow-xl p-6 relative max-h-[90vh] overflow-y-auto">
+
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-stone-900">Edit Product</h3>
+          <p class="text-xs text-stone-500 mt-0.5">Update product details and stock.</p>
+        </div>
+        <button id="closeAdminEditProductBtn" type="button" aria-label="Close modal"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition text-lg leading-none cursor-pointer">
+          &times;
+        </button>
+      </div>
+
+      <form id="adminEditProductForm" class="space-y-3.5">
+        <input id="editProdId" type="hidden" />
+
+        <div>
+          <label for="editProdTitle" class="block text-sm font-medium text-stone-700 mb-1">Title</label>
+          <input id="editProdTitle" type="text" required
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editProdPrice" class="block text-sm font-medium text-stone-700 mb-1">Price ($)</label>
+            <input id="editProdPrice" type="number" min="1" step="0.01" required
+              class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white" />
+          </div>
+
+          <div>
+            <label for="editProdStock" class="block text-sm font-medium text-stone-700 mb-1">Stock</label>
+            <input id="editProdStock" type="number" min="0" required
+              class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <label for="editProdCategory" class="block text-sm font-medium text-stone-700 mb-1">Category</label>
+          <select id="editProdCategory"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white">
+            <option value="electronics">Electronics</option>
+            <option value="home">Home & Living</option>
+            <option value="fashion">Fashion</option>
+            <option value="handmade">Handmade</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="editProdImageFile" class="block text-sm font-medium text-stone-700 mb-1">Image (File or
+            URL)</label>
+          <input id="editProdImageFile" type="file" accept="image/*"
+            class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-stone-100 file:text-stone-700 hover:file:bg-stone-200 mb-2" />
+          <input id="editProdImageUrl" type="url" placeholder="Or paste image URL (optional)"
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white" />
+        </div>
+
+        <div>
+          <label for="editProdDesc" class="block text-sm font-medium text-stone-700 mb-1">Description</label>
+          <textarea id="editProdDesc" rows="2" required
+            class="w-full px-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"></textarea>
+        </div>
+
+
+
+        <p id="adminEditProdMsg" class="text-xs hidden"></p>
+
+        <button type="submit"
+          class="w-full py-2.5 rounded-lg bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition cursor-pointer">
+          Save Changes
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <div id="productInsightsModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-[1px] p-4">
+    <div
+      class="bg-white w-full max-w-lg rounded-2xl border border-stone-200 shadow-xl p-6 relative max-h-[85vh] flex flex-col">
+
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-stone-900">Product Orders</h3>
+          <p id="productInsightsTitle" class="text-xs text-stone-500 mt-0.5"></p>
+        </div>
+        <button id="closeProductInsightsBtn" type="button" aria-label="Close modal"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition text-lg leading-none cursor-pointer">
+          &times;
+        </button>
+      </div>
+
+      <div id="productInsightsList" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+
+    </div>
+  </div>
+
+</body>
+
+</html>
