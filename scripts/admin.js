@@ -196,7 +196,6 @@ function createAdminProductCard(product, isPendingSection) {
     actions.append(unapproveBtn);
   }
 
-  // a new product is approved or rejected first, delete shows after that
   if (!isPendingSection || product.isRejected) {
     const deleteBtn = document.createElement("button");
     deleteBtn.type = "button";

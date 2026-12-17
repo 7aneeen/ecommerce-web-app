@@ -49,7 +49,6 @@ async function handleRegisterSubmit(event) {
   registerError.classList.add("hidden");
 
   try {
-    // json-server-auth hashes the password and rejects used emails
     const response = await fetch(`${API_URL}/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -58,7 +57,6 @@ async function handleRegisterSubmit(event) {
     const data = await response.json();
 
     if (!response.ok) {
-      // on errors the server sends back a plain message
       registerError.textContent = data;
       registerError.classList.remove("hidden");
       return;
@@ -225,7 +223,6 @@ function renderNavbarAuth() {
   navActions.append(authBox);
 }
 
-// log the user out if the admin banned them after they signed in
 async function checkBannedUser() {
   const currentUser = getCurrentUser();
   if (!currentUser) return;
@@ -233,7 +230,6 @@ async function checkBannedUser() {
   const response = await fetch(`${API_URL}/users/${currentUser.id}`);
   if (!response.ok && response.status !== 404) return;
 
-  // 404 means the admin deleted this account
   const user = response.ok ? await response.json() : null;
   if (!user || user.isActive === false) {
     localStorage.removeItem("currentUser");

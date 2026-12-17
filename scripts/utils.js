@@ -24,7 +24,6 @@ function fileToBase64(file) {
   });
 }
 
-// used by both the seller and the admin "Orders" popups
 function createBuyerRow(order) {
   const row = createEl("div", "p-3 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3");
   const info = createEl("div", "");

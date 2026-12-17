@@ -245,7 +245,6 @@ async function handleEditMyProductSubmit(event) {
   const description = document.querySelector("#userEditProdDesc").value.trim();
   const msgEl = document.querySelector("#userEditProdMsg");
 
-  // editing a rejected product sends it back for review
   const payload = { title, price, stock, category, description, isRejected: false };
 
   const selectedFile = fileInput.files[0];
