@@ -4,7 +4,8 @@ function openLoginModal() {
   if (!loginModal) return;
 
   loginError.classList.add("hidden");
-  showModal(loginModal);
+  loginModal.classList.remove("hidden");
+  loginModal.classList.add("flex");
 }
 
 function closeLoginModal() {
@@ -12,7 +13,8 @@ function closeLoginModal() {
   const loginForm = document.querySelector("#loginForm");
   if (!loginModal) return;
 
-  hideModal(loginModal);
+  loginModal.classList.add("hidden");
+  loginModal.classList.remove("flex");
   loginForm.reset();
 }
 
@@ -22,7 +24,8 @@ function openRegisterModal() {
   if (!registerModal) return;
 
   registerError.classList.add("hidden");
-  showModal(registerModal);
+  registerModal.classList.remove("hidden");
+  registerModal.classList.add("flex");
 }
 
 function closeRegisterModal() {
@@ -30,7 +33,8 @@ function closeRegisterModal() {
   const registerForm = document.querySelector("#registerForm");
   if (!registerModal) return;
 
-  hideModal(registerModal);
+  registerModal.classList.add("hidden");
+  registerModal.classList.remove("flex");
   registerForm.reset();
 }
 
@@ -131,12 +135,16 @@ function getCurrentUser() {
 
 function createUserAccountChip(currentUser) {
   const displayName = currentUser.name || currentUser.email || "Account";
+  const userAccountChip = document.createElement("div");
+  userAccountChip.className = "flex items-center gap-2 bg-stone-100 border border-stone-200 pl-1.5 pr-3 py-1 rounded-full";
 
-  const userAccountChip = createEl("div", "flex items-center gap-2 bg-stone-100 border border-stone-200 pl-1.5 pr-3 py-1 rounded-full");
+  const avatarCircle = document.createElement("span");
+  avatarCircle.className = "w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0";
+  avatarCircle.textContent = displayName.trim().charAt(0).toUpperCase();
 
-  const avatarCircle = createEl("span", "w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0", displayName.trim().charAt(0).toUpperCase());
-
-  const userNameText = createEl("span", "text-xs sm:text-sm font-medium text-stone-700 max-w-[120px] truncate", displayName);
+  const userNameText = document.createElement("span");
+  userNameText.className = "text-xs sm:text-sm font-medium text-stone-700 max-w-[120px] truncate";
+  userNameText.textContent = displayName;
 
   userAccountChip.append(avatarCircle, userNameText);
   return userAccountChip;
@@ -206,7 +214,6 @@ function renderNavbarAuth() {
   }
 
   const userAccountChip = createUserAccountChip(currentUser);
-
   const logoutBtn = document.createElement("button");
   logoutBtn.type = "button";
   logoutBtn.id = "logoutBtn";

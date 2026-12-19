@@ -1,9 +1,21 @@
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Failed to read image file"));
+    reader.readAsDataURL(file);
+  });
+}
+
 function createProductCard(product) {
-  const card = createEl("article", "bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col");
+  const card = document.createElement("article");
+  card.className = "bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col";
 
-  const imgContainer = createEl("div", "relative h-52 bg-stone-100");
+  const imgContainer = document.createElement("div");
+  imgContainer.className = "relative h-52 bg-stone-100";
 
-  const img = createEl("img", "w-full h-full object-cover");
+  const img = document.createElement("img");
+  img.className = "w-full h-full object-cover";
   img.alt = product.title || "Product image";
   img.src =
     product.image ||
@@ -17,29 +29,38 @@ function createProductCard(product) {
     { once: true }
   );
 
-  const categoryBadge = createEl("span", "absolute top-3 left-3 bg-white/90 text-stone-700 text-xs font-medium px-2.5 py-1 rounded-full border border-stone-200", product.category || "general");
-
+  const categoryBadge = document.createElement("span");
+  categoryBadge.className = "absolute top-3 left-3 bg-white/90 text-stone-700 text-xs font-medium px-2.5 py-1 rounded-full border border-stone-200";
+  categoryBadge.textContent = product.category || "general";
   imgContainer.append(img, categoryBadge);
 
-  const cardContent = createEl("div", "p-4 flex-1 flex flex-col justify-between");
+  const cardContent = document.createElement("div");
+  cardContent.className = "p-4 flex-1 flex flex-col justify-between";
 
   const topInfo = document.createElement("div");
+  const titleRow = document.createElement("div");
+  titleRow.className = "flex items-start justify-between gap-2";
 
-  const titleRow = createEl("div", "flex items-start justify-between gap-2");
+  const title = document.createElement("h2");
+  title.className = "font-semibold text-stone-900 text-lg";
+  title.textContent = product.title || "Untitled Product";
 
-  const title = createEl("h2", "font-semibold text-stone-900 text-lg", product.title || "Untitled Product");
-
-  const price = createEl("span", "font-bold text-emerald-700 text-lg shrink-0", `$${product.price ?? 0}`);
-
+  const price = document.createElement("span");
+  price.className = "font-bold text-emerald-700 text-lg shrink-0";
+  price.textContent = `$${product.price ?? 0}`;
   titleRow.append(title, price);
 
-  const description = createEl("p", "text-stone-500 text-sm mt-1 line-clamp-2", product.description || "");
-
+  const description = document.createElement("p");
+  description.className = "text-stone-500 text-sm mt-1 line-clamp-2";
+  description.textContent = product.description || "";
   topInfo.append(titleRow, description);
 
-  const footerRow = createEl("div", "mt-4 pt-3 border-t border-stone-100 flex items-center justify-between");
+  const footerRow = document.createElement("div");
+  footerRow.className = "mt-4 pt-3 border-t border-stone-100 flex items-center justify-between";
 
-  const stock = createEl("span", "text-xs text-stone-500", `In stock: ${product.stock ?? 0}`);
+  const stock = document.createElement("span");
+  stock.className = "text-xs text-stone-500";
+  stock.textContent = `In stock: ${product.stock ?? 0}`;
 
   footerRow.append(stock);
 
@@ -130,7 +151,8 @@ function openAddProductModal() {
   if (!modal) return;
 
   msg.classList.add("hidden");
-  showModal(modal);
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 }
 
 function closeAddProductModal() {
@@ -138,7 +160,8 @@ function closeAddProductModal() {
   const form = document.querySelector("#addProductForm");
   if (!modal) return;
 
-  hideModal(modal);
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
   form.reset();
 }
 
@@ -204,13 +227,15 @@ async function handleAddProductSubmit(event) {
 
 function closeMyProductsModal() {
   const modal = document.querySelector("#myProductsModal");
-  hideModal(modal);
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
 }
 
 function closeEditMyProductModal() {
   const modal = document.querySelector("#editMyProductModal");
   const form = document.querySelector("#editMyProductForm");
-  hideModal(modal);
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
   form.reset();
 }
 
@@ -229,7 +254,8 @@ function openEditMyProductModal(product) {
   document.querySelector("#userEditProdDesc").value = product.description || "";
 
   msgEl.classList.add("hidden");
-  showModal(modal);
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 }
 
 async function handleEditMyProductSubmit(event) {
@@ -274,7 +300,8 @@ async function handleEditMyProductSubmit(event) {
 
 function closeSellerProductOrdersModal() {
   const modal = document.querySelector("#sellerProductOrdersModal");
-  hideModal(modal);
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
 }
 
 async function openSellerProductOrdersModal(product) {
@@ -285,7 +312,8 @@ async function openSellerProductOrdersModal(product) {
   subtitleEl.textContent = product.title || `Product #${product.id}`;
   listEl.textContent = "Loading orders...";
 
-  showModal(modal);
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 
   try {
     const res = await fetch(
@@ -297,7 +325,9 @@ async function openSellerProductOrdersModal(product) {
     listEl.textContent = "";
 
     if (!orders.length) {
-      const empty = createEl("p", "text-xs text-stone-500 py-4 text-center", "No orders placed for this product yet.");
+      const empty = document.createElement("p");
+      empty.className = "text-xs text-stone-500 py-4 text-center";
+      empty.textContent = "No orders placed for this product yet.";
       listEl.append(empty);
       return;
     }
@@ -314,11 +344,37 @@ async function openSellerProductOrdersModal(product) {
       totalRevenue += Number(orderTotal) || 0;
     }
 
-    const summaryBox = createEl("div", "p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-3 text-xs text-stone-700 mb-1", `Orders: ${orders.length} • Units Sold: ${totalUnits} • Revenue: $${totalRevenue}`);
+    const summaryBox = document.createElement("div");
+
+    summaryBox.className = "p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-3 text-xs text-stone-700 mb-1";
+
+    summaryBox.textContent = `Orders: ${orders.length} • Units Sold: ${totalUnits} • Revenue: $${totalRevenue}`;
     listEl.append(summaryBox);
 
     for (const order of orders) {
-      listEl.append(createBuyerRow(order));
+      const row = document.createElement("div");
+      row.className =
+        "p-3 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3";
+
+      const info = document.createElement("div");
+      const buyer = document.createElement("p");
+      buyer.className = "text-sm font-semibold text-stone-900";
+      buyer.textContent = `Buyer: ${order.userName || `User #${order.userId}`}`;
+
+      const meta = document.createElement("p");
+      meta.className = "text-xs text-stone-500 mt-0.5";
+      meta.textContent = `Qty: ${order.quantity ?? 1}`;
+
+      info.append(buyer, meta);
+
+      const amount = document.createElement("p");
+      amount.className = "text-sm font-bold text-emerald-700";
+      const total =
+        order.totalAmount;
+      amount.textContent = `$${total}`;
+
+      row.append(info, amount);
+      listEl.append(row);
     }
   } catch (err) {
     console.error("Seller product orders error:", err);
@@ -331,23 +387,31 @@ function renderMyProducts(products) {
   listContainer.textContent = "";
 
   if (!products || products.length === 0) {
-    const emptyBox = createEl("div", "p-6 rounded-xl border border-dashed border-stone-200 text-center text-sm text-stone-500", "You haven't listed any products yet.");
+    const emptyBox = document.createElement("div");
+    emptyBox.className = "p-6 rounded-xl border border-dashed border-stone-200 text-center text-sm text-stone-500";
+    emptyBox.textContent = "You haven't listed any products yet.";
     listContainer.append(emptyBox);
     return;
   }
 
   for (const product of products) {
-    const row = createEl("div", "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-3");
+    const row = document.createElement("div");
+    row.className = "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-3";
 
     const info = document.createElement("div");
-    const title = createEl("p", "text-sm font-semibold text-stone-900", product.title || "Untitled Product");
+    const title = document.createElement("p");
+    title.className = "text-sm font-semibold text-stone-900";
+    title.textContent = product.title || "Untitled Product";
 
     const statusLabel = product.isApproved ? "Approved" : product.isRejected ? "Rejected" : "Pending Approval";
-    const meta = createEl("p", "text-xs text-stone-500 mt-0.5", `$${product.price ?? 0} • Stock: ${product.stock ?? 0} • ${statusLabel}`);
+    const meta = document.createElement("p");
+    meta.className = "text-xs text-stone-500 mt-0.5";
+    meta.textContent = `$${product.price ?? 0} • Stock: ${product.stock ?? 0} • ${statusLabel}`;
 
     info.append(title, meta);
 
-    const actions = createEl("div", "flex items-center gap-2");
+    const actions = document.createElement("div");
+    actions.className = "flex items-center gap-2";
 
     const editBtn = document.createElement("button");
     editBtn.type = "button";
@@ -396,6 +460,7 @@ async function openMyProductsModal() {
   const modal = document.querySelector("#myProductsModal");
   if (!currentUser) return;
 
-  showModal(modal);
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
   await loadMyProductsList();
 }

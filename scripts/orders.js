@@ -14,7 +14,8 @@ function closeOrderModal() {
   const orderModal = document.querySelector("#orderModal");
   if (!orderModal) return;
 
-  hideModal(orderModal);
+  orderModal.classList.add("hidden");
+  orderModal.classList.remove("flex");
   selectedOrderProduct = null;
 }
 
@@ -67,7 +68,8 @@ async function openOrderModal(productId) {
       confirmBtn.classList.remove("opacity-50", "cursor-not-allowed");
     }
 
-    showModal(orderModal);
+    orderModal.classList.remove("hidden");
+  orderModal.classList.add("flex");
   } catch (error) {
     console.error("Error opening order modal:", error);
     alert("Could not load product details. Please try again.");
@@ -162,17 +164,23 @@ function closeMyOrdersModal() {
   const modal = document.querySelector("#myOrdersModal");
   if (!modal) return;
 
-  hideModal(modal);
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
 }
 
 function createOrderItemCard(order) {
-  const item = createEl("div", "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3");
+  const item = document.createElement("div");
+  item.className = "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3";
 
-  const infoCol = createEl("div", "min-w-0");
+  const infoCol = document.createElement("div");
+  infoCol.className = "min-w-0";
 
-  const title = createEl("h3", "font-semibold text-stone-900 text-sm truncate", order.productTitle || "Product");
+  const title = document.createElement("h3");
+  title.className = "font-semibold text-stone-900 text-sm truncate";
+  title.textContent = order.productTitle || "Product";
 
-  const meta = createEl("p", "text-xs text-stone-500 mt-0.5");
+  const meta = document.createElement("p");
+  meta.className = "text-xs text-stone-500 mt-0.5";
   const qty = order.quantity ?? 1;
   const dateText = order.createdAt
     ? new Date(order.createdAt).toLocaleDateString()
@@ -181,14 +189,18 @@ function createOrderItemCard(order) {
 
   infoCol.append(title, meta);
 
-  const rightCol = createEl("div", "text-right shrink-0");
+  const rightCol = document.createElement("div");
+  rightCol.className = "text-right shrink-0";
 
-  const total = createEl("p", "font-bold text-emerald-700 text-sm");
+  const total = document.createElement("p");
+  total.className = "font-bold text-emerald-700 text-sm";
   const computedTotal =
     order.totalAmount;
   total.textContent = `$${computedTotal}`;
 
-  const statusBadge = createEl("span", "inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 capitalize", order.status || "confirmed");
+  const statusBadge = document.createElement("span");
+  statusBadge.className = "inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 capitalize";
+  statusBadge.textContent = order.status || "confirmed";
 
   rightCol.append(total, statusBadge);
   item.append(infoCol, rightCol);
@@ -203,7 +215,9 @@ function renderMyOrders(orders) {
   listContainer.textContent = "";
 
   if (!orders || orders.length === 0) {
-    const emptyBox = createEl("div", "p-6 rounded-xl border border-dashed border-stone-200 text-center text-sm text-stone-500", "You haven't placed any orders yet.");
+    const emptyBox = document.createElement("div");
+    emptyBox.className = "p-6 rounded-xl border border-dashed border-stone-200 text-center text-sm text-stone-500";
+    emptyBox.textContent = "You haven't placed any orders yet.";
     listContainer.append(emptyBox);
     return;
   }
@@ -221,10 +235,13 @@ async function openMyOrdersModal() {
   if (!currentUser || !modal || !listContainer) return;
 
   listContainer.textContent = "";
-  const loadingMsg = createEl("p", "text-sm text-stone-500 text-center py-6", "Loading your orders...");
+  const loadingMsg = document.createElement("p");
+  loadingMsg.className = "text-sm text-stone-500 text-center py-6";
+  loadingMsg.textContent = "Loading your orders...";
   listContainer.append(loadingMsg);
 
-  showModal(modal);
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 
   try {
     const response = await fetch(
@@ -242,7 +259,9 @@ async function openMyOrdersModal() {
   } catch (error) {
     console.error("Error loading user orders:", error);
     listContainer.textContent = "";
-    const errMsg = createEl("p", "text-sm text-red-600 text-center py-6", "Could not load your orders right now.");
+    const errMsg = document.createElement("p");
+    errMsg.className = "text-sm text-red-600 text-center py-6";
+    errMsg.textContent = "Could not load your orders right now.";
     listContainer.append(errMsg);
   }
 }

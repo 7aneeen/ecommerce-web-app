@@ -1,3 +1,12 @@
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Failed to read image file"));
+    reader.readAsDataURL(file);
+  });
+}
+
 function ensureAdminAccess() {
   const currentUser = getCurrentUser();
   if (!currentUser || currentUser.role !== "admin") {
@@ -108,12 +117,17 @@ function renderAdminUsers(users) {
 
   for (const user of users) {
     const isActive = user.isActive !== false;
-    const row = createEl("div", "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3");
+    const row = document.createElement("div");
+    row.className = "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3";
 
     const info = document.createElement("div");
-    const name = createEl("p", "text-sm font-semibold text-stone-900", `${user.name || "User"} (${user.role || "user"})`);
+    const name = document.createElement("p");
+    name.className = "text-sm font-semibold text-stone-900";
+    name.textContent = `${user.name || "User"} (${user.role || "user"})`;
 
-    const sub = createEl("p", "text-xs text-stone-500 mt-0.5", `${user.email || ""} • Status: ${isActive ? "Active" : "Banned"}`);
+    const sub = document.createElement("p");
+    sub.className = "text-xs text-stone-500 mt-0.5";
+    sub.textContent = `${user.email || ""} • Status: ${isActive ? "Active" : "Banned"}`;
 
     info.append(name, sub);
 
@@ -125,11 +139,15 @@ function renderAdminUsers(users) {
     banBtn.textContent = isActive ? "Ban User" : "Unban User";
     banBtn.addEventListener("click", () => toggleUserBan(user));
 
-    const actions = createEl("div", "flex items-center gap-2");
+    const actions = document.createElement("div");
+
+    actions.className = "flex items-center gap-2";
     actions.append(banBtn);
 
     if (!isActive) {
-      const deleteBtn = createEl("button", "px-3.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100 transition cursor-pointer", "Delete");
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "px-3.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100 transition cursor-pointer";
+      deleteBtn.textContent = "Delete";
       deleteBtn.type = "button";
       deleteBtn.addEventListener("click", () => deleteUser(user));
       actions.append(deleteBtn);
@@ -141,16 +159,22 @@ function renderAdminUsers(users) {
 }
 
 function createAdminProductCard(product, isPendingSection) {
-  const row = createEl("div", "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-3");
+  const row = document.createElement("div");
+  row.className = "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-3";
 
   const info = document.createElement("div");
-  const title = createEl("p", "text-sm font-semibold text-stone-900", product.title || "Untitled Product");
+  const title = document.createElement("p");
+  title.className = "text-sm font-semibold text-stone-900";
+  title.textContent = product.title || "Untitled Product";
 
-  const meta = createEl("p", "text-xs text-stone-500 mt-0.5", `$${product.price ?? 0} • Stock: ${product.stock ?? 0} • Category: ${product.category || "-"}${product.isRejected ? " • Rejected" : ""}`);
+  const meta = document.createElement("p");
+  meta.className = "text-xs text-stone-500 mt-0.5";
+  meta.textContent = `$${product.price ?? 0} • Stock: ${product.stock ?? 0} • Category: ${product.category || "-"}${product.isRejected ? " • Rejected" : ""}`;
 
   info.append(title, meta);
 
-  const actions = createEl("div", "flex flex-wrap items-center gap-2");
+  const actions = document.createElement("div");
+  actions.className = "flex flex-wrap items-center gap-2";
 
   const editBtn = document.createElement("button");
   editBtn.type = "button";
@@ -226,7 +250,9 @@ function renderAdminProducts(products) {
   approvedEl.textContent = "";
 
   if (!pendingProducts.length) {
-    const empty = createEl("p", "text-xs text-stone-500 py-2", "No pending or rejected products.");
+    const empty = document.createElement("p");
+    empty.className = "text-xs text-stone-500 py-2";
+    empty.textContent = "No pending or rejected products.";
     pendingEl.append(empty);
   } else {
     for (const p of pendingProducts) {
@@ -235,7 +261,9 @@ function renderAdminProducts(products) {
   }
 
   if (!approvedProducts.length) {
-    const empty = createEl("p", "text-xs text-stone-500 py-2", "No approved products yet.");
+    const empty = document.createElement("p");
+    empty.className = "text-xs text-stone-500 py-2";
+    empty.textContent = "No approved products yet.";
     approvedEl.append(empty);
   } else {
     for (const p of approvedProducts) {
@@ -253,22 +281,30 @@ function renderAdminOrders(orders) {
   container.textContent = "";
 
   if (!orders.length) {
-    const empty = createEl("p", "text-xs text-stone-500 py-2", "No orders placed yet.");
+    const empty = document.createElement("p");
+    empty.className = "text-xs text-stone-500 py-2";
+    empty.textContent = "No orders placed yet.";
     container.append(empty);
     return;
   }
 
   for (const order of orders) {
-    const row = createEl("div", "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3");
+    const row = document.createElement("div");
+    row.className = "p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3";
 
     const info = document.createElement("div");
-    const title = createEl("p", "text-sm font-semibold text-stone-900", `${order.productTitle || `Product #${order.productId}`} (x${order.quantity ?? 1})`);
+    const title = document.createElement("p");
+    title.className = "text-sm font-semibold text-stone-900";
+    title.textContent = `${order.productTitle || `Product #${order.productId}`} (x${order.quantity ?? 1})`;
 
-    const sub = createEl("p", "text-xs text-stone-500 mt-0.5", `Buyer: ${order.userName || `User #${order.userId}`}`);
+    const sub = document.createElement("p");
+    sub.className = "text-xs text-stone-500 mt-0.5";
+    sub.textContent = `Buyer: ${order.userName || `User #${order.userId}`}`;
 
     info.append(title, sub);
 
-    const amount = createEl("p", "text-sm font-bold text-emerald-700");
+    const amount = document.createElement("p");
+    amount.className = "text-sm font-bold text-emerald-700";
     const total =
       order.totalAmount;
     amount.textContent = `$${total}`;
@@ -304,13 +340,15 @@ function openAdminAddProductModal() {
   const modal = document.querySelector("#adminAddProductModal");
   const msg = document.querySelector("#adminAddProdMsg");
   msg.classList.add("hidden");
-  showModal(modal);
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 }
 
 function closeAdminAddProductModal() {
   const modal = document.querySelector("#adminAddProductModal");
   const form = document.querySelector("#adminAddProductForm");
-  hideModal(modal);
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
   form.reset();
 }
 
@@ -379,13 +417,15 @@ function openAdminEditProductModal(product) {
   document.querySelector("#editProdDesc").value = product.description || "";
 
   msgEl.classList.add("hidden");
-  showModal(modal);
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 }
 
 function closeAdminEditProductModal() {
   const modal = document.querySelector("#adminEditProductModal");
   const form = document.querySelector("#adminEditProductForm");
-  hideModal(modal);
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
   form.reset();
 }
 
@@ -429,7 +469,8 @@ async function handleAdminEditProductSubmit(event) {
 
 function closeProductInsightsModal() {
   const modal = document.querySelector("#productInsightsModal");
-  hideModal(modal);
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
 }
 
 async function openProductInsightsModal(product) {
@@ -440,7 +481,8 @@ async function openProductInsightsModal(product) {
   titleEl.textContent = product.title || `Product #${product.id}`;
   listEl.textContent = "Loading orders...";
 
-  showModal(modal);
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 
   try {
     const res = await fetch(
@@ -452,13 +494,37 @@ async function openProductInsightsModal(product) {
     listEl.textContent = "";
 
     if (!orders.length) {
-      const empty = createEl("p", "text-xs text-stone-500 py-4 text-center", "No orders placed for this product yet.");
+      const empty = document.createElement("p");
+      empty.className = "text-xs text-stone-500 py-4 text-center";
+      empty.textContent = "No orders placed for this product yet.";
       listEl.append(empty);
       return;
     }
 
     for (const order of orders) {
-      listEl.append(createBuyerRow(order));
+      const row = document.createElement("div");
+      row.className =
+        "p-3 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3";
+
+      const info = document.createElement("div");
+      const buyer = document.createElement("p");
+      buyer.className = "text-sm font-semibold text-stone-900";
+      buyer.textContent = `Buyer: ${order.userName || `User #${order.userId}`}`;
+
+      const meta = document.createElement("p");
+      meta.className = "text-xs text-stone-500 mt-0.5";
+      meta.textContent = `Qty: ${order.quantity ?? 1}`;
+
+      info.append(buyer, meta);
+
+      const amount = document.createElement("p");
+      amount.className = "text-sm font-bold text-emerald-700";
+      const total =
+        order.totalAmount;
+      amount.textContent = `$${total}`;
+
+      row.append(info, amount);
+      listEl.append(row);
     }
   } catch (err) {
     console.error("Product insights error:", err);

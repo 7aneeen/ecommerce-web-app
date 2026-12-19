@@ -27,7 +27,8 @@
       "sellerId": 1,
       "price": 150,
       "stock": 25,
-      "isApproved": true
+      "isApproved": true,
+      "isRejected": false
     },
     {
       "id": 2,
@@ -175,7 +176,7 @@
     {
       "title": "Amber Jar Scented Soy Candle",
       "price": 28,
-      "stock": 35,
+      "stock": 33,
       "category": "handmade",
       "image": "https://scentedflame.com/cdn/shop/articles/Email_Photos_36_fc57deff-e2d7-410c-86db-abcb5c070c26.jpg?v=1775525141&width=1080",
       "description": "Hand-poured natural soy wax candle in a reusable amber glass jar with warm vanilla and cedarwood notes.",
@@ -201,5 +202,18 @@
       "isRejected": false
     }
   ],
-  "orders": []
+  "orders": [
+    {
+      "userId": 4,
+      "userName": "Sama",
+      "productId": 14,
+      "productTitle": "Amber Jar Scented Soy Candle",
+      "price": 28,
+      "quantity": 2,
+      "totalAmount": 56,
+      "status": "confirmed",
+      "createdAt": "2026-12-19T20:02:48.507Z",
+      "id": 1
+    }
+  ]
 }
